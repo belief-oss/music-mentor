@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Music Mentor · 在线课堂</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f4ee;color:#26382f;font:16px/1.55 system-ui,sans-serif}header,main{max-width:860px;margin:auto;padding:20px}header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}article,section{background:#fff;border-radius:16px;padding:22px;margin-bottom:14px;border:1px solid #dfe4db}h1,h2,h3{margin:0 0 12px}p{white-space:pre-wrap}label{display:block;margin:10px 0}input,textarea,select,button{font:inherit;padding:9px 12px;border:1px solid #b5c4ba;border-radius:8px;background:#fff}input,textarea,select{display:block;width:100%;margin-top:4px}button{background:#315745;color:white;cursor:pointer;margin:3px 5px 3px 0}button:disabled{opacity:.55}a{color:#315745}code{overflow-wrap:anywhere}#status{min-height:1.55em}form{margin-bottom:12px}
+</style>
+<header><strong>Music Mentor</strong><a href="./index.html">返回教学工作台</a></header>
+<main><h1>师生在线课堂</h1><p id="status" role="status"></p><div id="view"></div></main>
+<script src="./config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="./classroom.js"></script>
+</html>

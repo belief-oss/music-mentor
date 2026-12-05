@@ -1,0 +1,136 @@
+const view = document.getElementById('view');
+const status = document.getElementById('status');
+const config = window.MENTOR_CONFIG;
+const client = config?.url && config?.key && window.supabase
+  ? window.supabase.createClient(config.url, config.key) : null;
+let renderVersion = 0;
+const input = (label, name, type = 'text', extra = '') =>
+  '<label>' + label + '<input name="' + name + '" type="' + type + '" required ' + extra + '></label>';
+const button = label => '<button type="submit">' + label + '</button>';
+function node(tag, value, parent) {
+  const el = document.createElement(tag);
+  el.textContent = value;
+  parent.append(el);
+  return el;
+}
+async function checked(request) {
+  const {data, error} = await request;
+  if (error) throw error;
+  return data;
+}
+function form(id, handler) {
+  document.getElementById(id).onsubmit = async event => {
+    event.preventDefault();
+    const element = event.currentTarget;
+    const buttons = [...element.querySelectorAll('button')];
+    const data = new FormData(element, event.submitter);
+    buttons.forEach(button => button.disabled = true);
+    status.textContent = '';
+    try {
+      await handler(data);
+    } catch (error) {
+      status.textContent = '操作未完成。' + error.message;
+    } finally {
+      buttons.forEach(button => button.disabled = false);
+    }
+  };
+}
+function authForm() {
+  view.innerHTML = '<section><h2>登录或注册</h2><form id="auth">' +
+    input('邮箱', 'email', 'email', 'autocomplete="username"') +
+    input('密码（至少 8 位）', 'password', 'password', 'minlength="8"') +
+    '<button name="action" value="login">登录</button><button name="action" value="register">注册学生账号</button></form>' +
+    '<p>教师先注册，再由管理员开通教师权限。</p></section>';
+  form('auth', async data => {
+    const credentials = {email:data.get('email').trim(), password:data.get('password')};
+    if (data.get('action') === 'register') {
+      const result = await checked(client.auth.signUp(credentials));
+      if (!result.session) {
+        status.textContent = '请查收验证邮件，确认邮箱后再登录。';
+        return;
+      }
+    } else await checked(client.auth.signInWithPassword(credentials));
+    await refresh();
+  });
+}
+async function refresh() {
+  const version = ++renderVersion;
+  view.replaceChildren();
+  if (!client) {
+    node('p', '在线服务等待配置。本机体验版仍可从上方返回打开。', view);
+    return;
+  }
+  const { session } = await checked(client.auth.getSession());
+  if (version !== renderVersion) return;
+  if (!session) {authForm();return;}
+  const id = session.user.id;
+  const profile = await checked(client.from('profiles').select('id,name,role').eq('id',id).maybeSingle());
+  if (version !== renderVersion) return;
+  if (!profile) {
+    view.innerHTML = '<section><h2>设置姓名</h2><form id="profile">' + input('显示姓名','name','text','maxlength="60"') + button('进入课堂') + '</form></section>';
+    form('profile',async data=>{await checked(client.rpc('create_profile',{display_name:data.get('name')}));await refresh();});
+    addLogout();
+    return;
+  }
+  let relations, assignments, profiles, code;
+  [relations,assignments,profiles,code] = await Promise.all([
+    checked(client.from('classes').select('student_id,teacher_id')),
+    checked(client.from('assignments').select('id,title,instructions,teacher_id,student_id,submissions(body),feedback(body)').order('created_at',{ascending:false})),
+    checked(client.from('profiles').select('id,name')),
+    profile.role==='teacher'?checked(client.rpc('my_teacher_code')):null,
+  ]);
+  if (version !== renderVersion) return;
+  const names=new Map(profiles.map(person=>[person.id,person.name]));
+  node('h2',profile.name+' · '+(profile.role==='teacher'?'教师':'学生'),view);
+  addLogout();
+  const connection=node('section','',view);
+  if (profile.role==='teacher') {
+    node('p','发给学生的教师代码',connection);
+    node('code',code,connection);
+    connection.insertAdjacentHTML('beforeend','<form id="assign"><label>学生<select name="student" required></select></label>'+input('作业标题','title','text','maxlength="120"')+'<label>要求<textarea name="instructions" required maxlength="4000"></textarea></label>'+button('布置作业')+'</form>');
+    const students=relations.filter(r=>r.teacher_id===id);
+    const select=connection.querySelector('select');
+    for (const r of students) node('option',names.get(r.student_id)||'学生',select).value=r.student_id;
+    if(!students.length){connection.querySelector('button').disabled=true;node('p','学生输入你的教师代码后会出现在这里。',connection);}
+    form('assign',async data=>{
+      await checked(client.from('assignments').insert({teacher_id:id,student_id:data.get('student'),title:data.get('title'),instructions:data.get('instructions')}));
+      await refresh();
+    });
+  } else {
+    connection.innerHTML='<form id="join">'+input('老师发给你的教师代码','code')+button('关联老师')+'</form>';
+    form('join',async data=>{await checked(client.rpc('join_teacher',{code:data.get('code').trim()}));await refresh();});
+    const teachers=relations.filter(r=>r.student_id===id).map(r=>names.get(r.teacher_id)).filter(Boolean);
+    node('p',teachers.length?'已关联老师 · '+teachers.join('、'):'尚未关联老师',connection);
+  }
+  node('h2','作业',view);
+  if (!assignments.length) node('p','暂无作业。',view);
+  assignments.forEach(task => {
+    const card=node('article','',view);
+    node('h3',task.title,card);
+    node('p',(profile.role==='teacher'?'学生 · '+names.get(task.student_id):'教师 · '+names.get(task.teacher_id)),card);
+    node('p',task.instructions,card);
+    const submission=task.submissions?.body, feedback=task.feedback?.body;
+    if(submission)node('p','提交内容 · '+submission,card);
+    if(feedback)node('p','教师点评 · '+feedback,card);
+    const studentCanSubmit=profile.role==='student'&&!submission;
+    const teacherCanComment=profile.role==='teacher'&&submission&&!feedback;
+    if(studentCanSubmit||teacherCanComment){
+      const formId='task-'+task.id;
+      card.insertAdjacentHTML('beforeend','<form id="'+formId+'"><label>'+(studentCanSubmit?'练习结果或作品链接':'点评')+'<textarea name="body" required maxlength="5000"></textarea></label>'+button(studentCanSubmit?'提交作业':'发布点评')+'</form>');
+      form(formId,async data=>{
+        await checked(client.from(studentCanSubmit?'submissions':'feedback').insert({assignment_id:task.id,body:data.get('body')}));
+        await refresh();
+      });
+    }
+  });
+}
+function addLogout(){
+  const logout=node('button','退出登录',view);
+  logout.onclick=async()=>{
+    ++renderVersion;
+    view.replaceChildren();
+    try{await checked(client.auth.signOut());await refresh();}
+    catch(error){status.textContent='退出未完成。'+error.message;}
+  };
+}
+refresh().catch(error=>{status.textContent='暂时无法打开在线课堂。'+error.message;});
