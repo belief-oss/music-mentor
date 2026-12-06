@@ -37,7 +37,7 @@
  </div></header>
  <div class="wrap">
   <section class="page active" id="page-home">
-   <div class="hero"><div><div class="eyebrow" id="homeEyebrow">ACADEMY OVERVIEW</div><h1 id="homeTitle">让教学更有序，让成长看得见。</h1><p id="homeSub">今天的课程、待办与学生动态，集中在一个工作台。</p><button class="btn" onclick="openTrainingCenter()">♫ 训练中心</button> <a class="btn" href="./classroom.html">师生在线课堂</a></div><div class="heroart">♫</div></div>
+   <div class="hero"><div><div class="eyebrow" id="homeEyebrow">ACADEMY OVERVIEW</div><h1 id="homeTitle">让教学更有序，让成长看得见。</h1><p id="homeSub">今天的课程、待办与学生动态，集中在一个工作台。</p><button class="btn" onclick="openTrainingCenter()">♫ 训练中心</button> <a class="btn" href="./classroom.html">我的学习日常</a></div><div class="heroart">♫</div></div>
    <div class="stats" id="homeStats"></div>
    <div class="grid2">
     <div class="card"><div class="cardhead"><div class="cardtitle" id="focusTitle">今日待办</div><span class="badge green" id="focusBadge">优先处理</span></div><div id="homeTodos"></div></div>
@@ -682,9 +682,7 @@ window.stopTrainingAudio=stop;
 "></iframe></dialog>
 <script>
 function openTrainingCenter(){
- const frame=document.getElementById('trainingFrame');
- if(!frame.hasAttribute('srcdoc'))frame.srcdoc=frame.dataset.document;
- document.getElementById('trainingPanel').showModal();
+ location.href='./classroom.html?train=1';
 }
 document.getElementById('trainingPanel').addEventListener('close',()=>{
  const frame=document.getElementById('trainingFrame');

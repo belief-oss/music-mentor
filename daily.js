@@ -6,11 +6,17 @@ const outboxKey = uid => 'mentor-outbox-v1:'+uid;
 function pending(uid){try{return JSON.parse(localStorage.getItem(outboxKey(uid))||'[]');}catch{return [];}}
 function storePending(uid,rows){localStorage.setItem(outboxKey(uid),JSON.stringify(rows));}
 function syncNotice(text){const el=document.getElementById('syncNotice');if(el)el.textContent=text;}
-async function syncTraining(){
+function syncTraining(){
+ if(dailyState.syncPromise)return dailyState.syncPromise;
+ dailyState.syncPromise=runTrainingSync().finally(()=>{dailyState.syncPromise=null;});
+ return dailyState.syncPromise;
+}
+async function runTrainingSync(){
  if(dailyState.busy||!dailyState.user)return;
  const uid=dailyState.user;dailyState.busy=true;
  try{
-  for(const row of pending(uid)){
+  while(pending(uid).length){
+   const row=pending(uid)[0];
    const {data:{session}}=await client.auth.getSession();
    if(session?.user.id!==uid)break;
    const {error}=await client.from('training_records').insert(row);
@@ -85,6 +91,9 @@ async function openDaily(profile){
   if(people.length)document.getElementById('studentHistory').onchange=async e=>{dailyState.student=e.target.value||null;document.getElementById('historyTitle').textContent=dailyState.student?people.find(p=>p.id===dailyState.student).name+'的历史记录':'我的历史记录';limit=100;await loadDaily(profile);};
  }
  await syncTraining();await loadDaily(profile);
+ if(new URLSearchParams(location.search).get('train')==='1'){
+  history.replaceState(null,'',location.pathname);start();
+ }
 }
 async function loadDaily(profile,limit=100){
  const uid=dailyState.student||profile.id;
