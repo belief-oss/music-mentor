@@ -75,7 +75,7 @@ async function openDaily(profile){
   if(!row.repertoire||row.practice_date>dayKey(Date.now()))throw new Error('请填写练习内容，并选择今天或过去的日期。');
   const entryId=data.get('entryId');
   await checked(entryId?client.from('practice_diary').update(row).eq('id',entryId).eq('user_id',profile.id):client.from('practice_diary').insert(row));
-  document.getElementById('cancelDiary').click();status.textContent='练习日记已保存到账号。';await loadDaily(profile);
+  document.getElementById('diaryForm').reset();document.querySelector('[name=entryId]').value='';status.textContent='练习日记已保存到账号。';await loadDaily(profile);
  });
  let mode='diary',limit=100;
  const draw=()=>renderDailyHistory(mode,start,profile);
