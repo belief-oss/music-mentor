@@ -2,13 +2,16 @@
 <html lang="zh-CN">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Music Mentor · 在线课堂</title>
+<title>Music Mentor · 我的学习日常</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f3f4ee;color:#26382f;font:16px/1.55 system-ui,sans-serif}header,main{max-width:860px;margin:auto;padding:20px}header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}article,section{background:#fff;border-radius:16px;padding:22px;margin-bottom:14px;border:1px solid #dfe4db}h1,h2,h3{margin:0 0 12px}p{white-space:pre-wrap}label{display:block;margin:10px 0}input,textarea,select,button{font:inherit;padding:9px 12px;border:1px solid #b5c4ba;border-radius:8px;background:#fff}input,textarea,select{display:block;width:100%;margin-top:4px}button{background:#315745;color:white;cursor:pointer;margin:3px 5px 3px 0}button:disabled{opacity:.55}a{color:#315745}code{overflow-wrap:anywhere}#status{min-height:1.55em}form{margin-bottom:12px}
+
+main,header{max-width:1120px}h1{font-size:clamp(26px,4vw,36px)}.welcome{display:flex;justify-content:space-between;align-items:start;gap:20px;background:#e9f0e9}.welcome h2{font-size:26px}.eyebrow{font-size:12px;letter-spacing:.13em;color:#68796b;margin:0 0 10px}.quiet{background:transparent;color:#315745}.small{font-size:14px}.dailyNav{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}.dailyGrid{display:grid;grid-template-columns:1.3fr 1fr;gap:20px}.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:20px 0}.stats>div{background:#fff;padding:20px;border-radius:14px;border:1px solid #dfe4db}.stats span{display:block;color:#657067;font-size:14px}.stats strong{font-size:26px;display:block;margin-top:8px}.hint,.entryMeta{color:#657067;font-size:14px}.historyHead{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}.entry{background:#f9faf7;margin:12px 0;border-radius:10px}.entry p{overflow-wrap:anywhere}.entryMeta{margin-bottom:8px}.empty{padding:30px 0;color:#657067}#dailyTrainer{width:100vw;height:100dvh;max-width:none;max-height:none;padding:0;border:0;background:#eef2f7}.trainerHead{min-height:60px;padding:8px 16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}.trainerHead span{font-size:14px}#dailyFrame{width:100%;height:calc(100% - 80px);border:0}#syncNotice{margin:8px 0;font-size:14px}button:focus-visible,a:focus-visible{outline:3px solid #668f76;outline-offset:3px}@media(max-width:720px){main,header{padding:16px}.dailyGrid{grid-template-columns:1fr}.stats{gap:8px}.stats>div{padding:12px}.stats strong{font-size:20px}.welcome h2{font-size:22px}.two{grid-template-columns:1fr}.trainerHead span{display:none}}
 </style>
 <header><strong>Music Mentor</strong><a href="./index.html">返回教学工作台</a></header>
-<main><h1>师生在线课堂</h1><p id="status" role="status"></p><div id="view"></div></main>
+<main><h1>我的学习日常</h1><p id="status" role="status"></p><div id="view"></div></main>
 <script src="./config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="./classroom.js"></script>
+<script src="./classroom.js?v=daily1"></script>
+<script src="./daily.js?v=daily1"></script>
 </html>

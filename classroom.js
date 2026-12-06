@@ -1,3 +1,12 @@
+function authError(error){
+ const message=String(error?.message||'');
+ const seconds=message.match(/after (\d+) seconds/);
+ if(seconds)return '请求过于频繁，请等待 '+seconds[1]+' 秒。若刚注册过，请先检查验证邮件，不要重复注册。';
+ if(/Email not confirmed/i.test(message))return '邮箱尚未验证，请先打开验证邮件中的链接，再登录。';
+ if(/Invalid login credentials/i.test(message))return '邮箱或密码不正确，请检查后重试。';
+ if(/fetch|network/i.test(message))return '网络连接失败，请检查网络后重试。';
+ return '操作未完成：'+message;
+}
 const view = document.getElementById('view');
 const status = document.getElementById('status');
 const config = window.MENTOR_CONFIG;
@@ -29,7 +38,7 @@ function form(id, handler) {
     try {
       await handler(data);
     } catch (error) {
-      status.textContent = '操作未完成。' + error.message;
+      status.textContent = authError(error);
     } finally {
       buttons.forEach(button => button.disabled = false);
     }
@@ -44,16 +53,17 @@ function authForm() {
   form('auth', async data => {
     const credentials = {email:data.get('email').trim(), password:data.get('password')};
     if (data.get('action') === 'register') {
-      const result = await checked(client.auth.signUp(credentials));
+      const result = await checked(client.auth.signUp({...credentials,options:{emailRedirectTo:location.origin+location.pathname}}));
       if (!result.session) {
-        status.textContent = '请查收验证邮件，确认邮箱后再登录。';
+        status.textContent = '注册申请已提交。请去邮箱打开验证邮件（也检查垃圾箱），验证后点击登录，不要重复注册。';
         return;
       }
     } else await checked(client.auth.signInWithPassword(credentials));
     await refresh();
   });
 }
-async function refresh() {
+async function refresh(legacy = false) {
+closeDailyTraining();
   const version = ++renderVersion;
   view.replaceChildren();
   if (!client) {
@@ -72,6 +82,8 @@ async function refresh() {
     addLogout();
     return;
   }
+  if (!legacy) {await openDaily(profile);return;}
+const back=node('button','返回我的日常记录',view);back.onclick=()=>refresh();
   let relations, assignments, profiles, code;
   [relations,assignments,profiles,code] = await Promise.all([
     checked(client.from('classes').select('student_id,teacher_id')),
@@ -133,4 +145,4 @@ function addLogout(){
     catch(error){status.textContent='退出未完成。'+error.message;}
   };
 }
-refresh().catch(error=>{status.textContent='暂时无法打开在线课堂。'+error.message;});
+window.addEventListener('load',()=>refresh().catch(error=>{status.textContent='暂时无法打开学习记录。'+error.message;}));
