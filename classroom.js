@@ -45,7 +45,12 @@ function form(id, handler) {
   };
 }
 function authForm() {
-  view.innerHTML = '<section><h2>登录或注册</h2><form id="auth">' +
+  view.innerHTML = '<section><h2>手机验证码登录</h2><form id="phone-auth">' +
+    input('中国大陆手机号','phone','tel','inputmode="numeric" pattern="1[3-9][0-9]{9}" autocomplete="tel-national"') +
+    '<button type="submit">获取验证码</button></form><form id="phone-verify" hidden>' +
+    input('短信验证码','otp','text','inputmode="numeric" pattern="[0-9]{6}" autocomplete="one-time-code"') +
+    '<button type="submit">验证并进入</button></form><p>首次验证成功后，请设置姓名。</p></section>' +
+    '<section><h2>已有邮箱账号</h2><form id="auth">' +
     input('邮箱', 'email', 'email', 'autocomplete="username"') +
     input('密码（至少 8 位）', 'password', 'password', 'minlength="8"') +
     '<button name="action" value="login">登录</button><button name="action" value="register">注册学生账号</button></form>' +
@@ -59,6 +64,20 @@ function authForm() {
         return;
       }
     } else await checked(client.auth.signInWithPassword(credentials));
+    await refresh();
+  });
+  let pendingPhone = '';
+  form('phone-auth', async data => {
+    const phone = String(data.get('phone') || '').trim();
+    if (!/^1[3-9]\d{9}$/.test(phone)) throw new Error('请输入正确的中国大陆手机号。');
+    pendingPhone = '+86' + phone;
+    await checked(client.auth.signInWithOtp({phone:pendingPhone}));
+    document.getElementById('phone-verify').hidden = false;
+    status.textContent = '验证码已请求发送，请查收短信。';
+  });
+  form('phone-verify', async data => {
+    if (!pendingPhone) throw new Error('请先获取验证码。');
+    await checked(client.auth.verifyOtp({phone:pendingPhone,token:String(data.get('otp')).trim(),type:'sms'}));
     await refresh();
   });
 }
