@@ -46,9 +46,9 @@ function form(id, handler) {
 }
 function authForm() {
   view.innerHTML = '<section><h2>手机验证码登录</h2><form id="phone-auth">' +
-    input('中国大陆手机号','phone','tel','inputmode="numeric" pattern="1[3-9][0-9]{9}" autocomplete="tel-national"') +
-    '<button type="submit">获取验证码</button></form><form id="phone-verify" hidden>' +
-    input('短信验证码','otp','text','inputmode="numeric" pattern="[0-9]{6}" autocomplete="one-time-code"') +
+    input('中国大陆手机号','phone','tel','inputmode="numeric" placeholder="请输入 11 位手机号" autocomplete="tel-national"') +
+    '<button type="submit">获取验证码</button></form><form id="phone-verify">' +
+    input('短信验证码','otp','text','inputmode="numeric" maxlength="6" placeholder="请输入 6 位短信验证码" autocomplete="one-time-code"') +
     '<button type="submit">验证并进入</button></form><p>首次验证成功后，请设置姓名。</p></section>' +
     '<section><h2>已有邮箱账号</h2><form id="auth">' +
     input('邮箱', 'email', 'email', 'autocomplete="username"') +
@@ -66,20 +66,62 @@ function authForm() {
     } else await checked(client.auth.signInWithPassword(credentials));
     await refresh();
   });
-  let pendingPhone = '';
-  form('phone-auth', async data => {
-    const phone = String(data.get('phone') || '').trim();
-    if (!/^1[3-9]\d{9}$/.test(phone)) throw new Error('请输入正确的中国大陆手机号。');
-    pendingPhone = '+86' + phone;
-    await checked(client.auth.signInWithOtp({phone:pendingPhone}));
-    document.getElementById('phone-verify').hidden = false;
-    status.textContent = '验证码已请求发送，请查收短信。';
-  });
-  form('phone-verify', async data => {
-    if (!pendingPhone) throw new Error('请先获取验证码。');
-    await checked(client.auth.verifyOtp({phone:pendingPhone,token:String(data.get('otp')).trim(),type:'sms'}));
-    await refresh();
-  });
+  const send = document.getElementById('phone-auth');
+  const verify = document.getElementById('phone-verify');
+  const phone = send.elements.phone, otp = verify.elements.otp;
+  const request = send.querySelector('button'), enter = verify.querySelector('button');
+  const notice = document.createElement('p');
+  notice.setAttribute('role','status');
+  send.after(notice);
+  let busy = false, until = 0, timer;
+  try { until = Math.min(Number(sessionStorage.getItem('smsUntil')) || 0, Date.now()+60000); } catch {}
+  function update(){
+    clearTimeout(timer);
+    if (!send.isConnected) return;
+    const seconds = Math.ceil((until-Date.now())/1000);
+    request.disabled = busy || seconds > 0;
+    enter.disabled = busy;
+    phone.readOnly = otp.readOnly = busy;
+    request.textContent = seconds > 0 ? seconds+' 秒后可重发' : until ? '重新获取验证码' : '获取验证码';
+    if (seconds > 0) timer = setTimeout(update, 1000);
+  }
+  update();
+  phone.oninput = () => { otp.value=''; notice.textContent=''; };
+  send.onsubmit = verify.onsubmit = async event => {
+    event.preventDefault();
+    const sending = event.currentTarget === send;
+    if (busy || (sending && Date.now()<until)) return;
+    const digits = phone.value.replace(/[\s()-]/g,'').replace(/^(?:\+?86|0086)(?=1\d{10}$)/,'');
+    if (!/^1[3-9]\d{9}$/.test(digits)) { notice.textContent='请输入正确的 11 位中国大陆手机号。'; phone.focus(); return; }
+    phone.value = digits;
+    const number = '+86'+digits;
+    const token = otp.value.trim();
+    if (!sending && !/^\d{6}$/.test(token)) { notice.textContent='请输入短信中的 6 位数字。'; otp.focus(); return; }
+    busy=true;
+    update();
+    status.textContent='';
+    notice.textContent = sending ? '正在请求短信，请稍候…' : '正在验证…';
+    try {
+      if (sending) {
+        await checked(client.auth.signInWithOtp({phone:number}));
+        until=Date.now()+60000;
+        try { sessionStorage.setItem('smsUntil',String(until)); } catch {}
+        otp.value='';
+        notice.textContent='已请求向尾号 '+digits.slice(-4)+' 发送短信。没收到请检查拦截记录，倒计时结束后可重发。';
+      } else {
+        await checked(client.auth.verifyOtp({phone:number,token,type:'sms'}));
+        await refresh();
+      }
+    } catch(error) {
+      const msg=String(error.message||'');
+      const wait=msg.match(/after (\d+) seconds/i);
+      if (wait) until=Date.now()+Number(wait[1])*1000;
+      notice.textContent = wait || error.status===429 || /rate.limit/i.test(msg) ? '请求过于频繁，请稍后再试。'
+        : /network|fetch|timeout/i.test(msg) ? '连接超时或网络异常。若已收到短信，可直接输入验证码。'
+        : !sending && /expired|invalid|otp_disabled/i.test(msg) ? '验证码错误或已过期，请核对手机号和最新短信。'
+        : sending ? '短信服务暂时无法发送，请稍后重试。' : '登录未完成，请稍后重试。';
+    } finally { busy=false; update(); }
+  };
 }
 async function refresh(legacy = false) {
 closeDailyTraining();
