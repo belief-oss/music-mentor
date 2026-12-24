@@ -1,0 +1,415 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>星源艺术 · 教学工作室</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f4ee;color:#26382f;font:16px/1.55 system-ui,sans-serif}header,main{max-width:860px;margin:auto;padding:20px}header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}article,section{background:#fff;border-radius:16px;padding:22px;margin-bottom:14px;border:1px solid #dfe4db}h1,h2,h3{margin:0 0 12px}p{white-space:pre-wrap}label{display:block;margin:10px 0}input,textarea,select,button{font:inherit;padding:9px 12px;border:1px solid #b5c4ba;border-radius:8px;background:#fff}input,textarea,select{display:block;width:100%;margin-top:4px}button{background:#315745;color:white;cursor:pointer;margin:3px 5px 3px 0}button:disabled{opacity:.55}a{color:#315745}code{overflow-wrap:anywhere}#status{min-height:1.55em}form{margin-bottom:12px}
+
+main,header{max-width:1120px}h1{font-size:clamp(26px,4vw,36px)}.welcome{display:flex;justify-content:space-between;align-items:start;gap:20px;background:#e9f0e9}.welcome h2{font-size:26px}.eyebrow{font-size:12px;letter-spacing:.13em;color:#68796b;margin:0 0 10px}.quiet{background:transparent;color:#315745}.small{font-size:14px}.dailyNav{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}.dailyGrid{display:grid;grid-template-columns:1.3fr 1fr;gap:20px}.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:20px 0}.stats>div{background:#fff;padding:20px;border-radius:14px;border:1px solid #dfe4db}.stats span{display:block;color:#657067;font-size:14px}.stats strong{font-size:26px;display:block;margin-top:8px}.hint,.entryMeta{color:#657067;font-size:14px}.historyHead{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}.entry{background:#f9faf7;margin:12px 0;border-radius:10px}.entry p{overflow-wrap:anywhere}.entryMeta{margin-bottom:8px}.empty{padding:30px 0;color:#657067}#dailyTrainer{width:100vw;height:100dvh;max-width:none;max-height:none;padding:0;border:0;background:#eef2f7}.trainerHead{min-height:60px;padding:8px 16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}.trainerHead span{font-size:14px}#dailyFrame{width:100%;height:calc(100% - 80px);border:0}#syncNotice{margin:8px 0;font-size:14px}button:focus-visible,a:focus-visible{outline:3px solid #668f76;outline-offset:3px}@media(max-width:720px){main,header{padding:16px}.dailyGrid{grid-template-columns:1fr}.stats{gap:8px}.stats>div{padding:12px}.stats strong{font-size:20px}.welcome h2{font-size:22px}.two{grid-template-columns:1fr}.trainerHead span{display:none}}
+body{background:linear-gradient(160deg,#e3ece3,#faf8f1 60%);min-height:100vh}header{color:#234c3c;font-size:14px}header strong{font:italic 26px Georgia,serif}h1{font-family:Songti SC,serif}#status:empty{display:none}#status{color:#924020}#view.login{max-width:490px;margin:auto}main:has(.login){max-width:530px}section{padding:clamp(16px,4vw,28px)}button{min-height:46px;border:none}input{font-size:16px;min-width:0}#phone-auth{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end}#phone-auth label,#phone-auth button{margin:0}#phone-auth button{font-size:14px}#phone-verify button, #guest{width:100%;margin:6px 0}#guest{background:#e7f0ea;color:#214936}details{margin-top:16px}summary{cursor:pointer;color:#345846}#view p:empty{display:none}.dailyNav{gap:5px}.dailyNav button{margin:0;flex:1;padding:8px 4px;font-size:15px}.stats>div{min-width:0}.dailyGrid>*{min-width:0}.welcome{flex-wrap:wrap}#dailyTrainer{height:100vh;height:100dvh;border:0}#dailyFrame{flex:1;min-height:0}#dailyTrainer[open]{display:flex;flex-direction:column}.trainerHead{padding-top:max(8px,env(safe-area-inset-top))}#dailyTrainer iframe{width:100%}body:has(dialog[open]){overflow:hidden}article{overflow-wrap:anywhere}.roles{display:flex;padding:4px;background:#edf1eb;border-radius:12px;margin-bottom:24px}.roles button{flex:1;margin:0;background:transparent;color:#315745}.roles [aria-pressed=true]{background:#315745;color:white}code{user-select:all}#report h3{margin-top:22px}#workspace p{overflow-wrap:anywhere}#workspace textarea{min-height:105px}#workspace article{margin:12px 0;background:#fafbf9}select,input{max-width:100%}#teacherNav{justify-content:flex-end}#teacherNav button{flex:0 1 auto;padding:6px 14px}</style>
+<header><strong>Music Mentor</strong><span id="brand">星源艺术　学生端</span></header>
+<main><h1>我的练习室</h1><p id="status" role="status"></p><div id="view"></div></main>
+<script src="./config.js"></script>
+<script src="./supabase.min.js?v=2"></script>
+<script>
+function authError(error){
+ const message=String(error?.message||'');
+ const seconds=message.match(/after (\d+) seconds/);
+ if(seconds)return '请求过于频繁，请等待 '+seconds[1]+' 秒。若刚注册过，请先检查验证邮件，不要重复注册。';
+ if(/Email not confirmed/i.test(message))return '邮箱尚未验证，请先打开验证邮件中的链接，再登录。';
+ if(/Invalid login credentials/i.test(message))return '邮箱或密码不正确，请检查后重试。';
+ if(/fetch|network/i.test(message))return '网络连接失败，请检查网络后重试。';
+ return '操作未完成：'+message;
+}
+const view = document.getElementById('view');
+const status = document.getElementById('status');
+const config = window.MENTOR_CONFIG;
+const client = config?.url && config?.key && window.supabase
+  ? window.supabase.createClient(config.url, config.key) : null;
+let renderVersion = 0;
+const input = (label, name, type = 'text', extra = '') =>
+  '<label>' + label + '<input name="' + name + '" type="' + type + '" required ' + extra + '></label>';
+const button = label => '<button type="submit">' + label + '</button>';
+function node(tag, value, parent) {
+  const el = document.createElement(tag);
+  el.textContent = value;
+  parent.append(el);
+  return el;
+}
+async function checked(request) {
+  const {data, error} = await request;
+  if (error) throw error;
+  return data;
+}
+function form(id, handler) {
+  document.getElementById(id).onsubmit = async event => {
+    event.preventDefault();
+    const element = event.currentTarget;
+    const buttons = [...element.querySelectorAll('button')];
+    const data = new FormData(element, event.submitter);
+    buttons.forEach(button => button.disabled = true);
+    status.textContent = '';
+    try {
+      await handler(data);
+    } catch (error) {
+      status.textContent = authError(error);
+    } finally {
+      buttons.forEach(button => button.disabled = false);
+    }
+  };
+}
+const by=id=>document.getElementById(id);
+let teaching=location.pathname.endsWith('teacher.html');
+function identity(){
+ by('brand').textContent='星源艺术 · '+(teaching?'教师端':'学生端');
+ document.querySelector('h1').textContent=teaching?'教学工作室':'我的练习室';
+ document.title='星源艺术 · '+(teaching?'教学工作室':'学生练习室');
+}
+function switchRole(next){
+ teaching=next;if(location.protocol!=='file:')history.replaceState(null,'',next?'teacher.html':'student.html');identity();
+}
+function roleLogin(){
+ const box=view.querySelector('section');
+ box.insertAdjacentHTML('afterbegin','<nav class="roles"><button id="asStudent">我是学生</button><button id="asTeacher">我是教师</button></nav>');
+ const draw=()=>{
+  identity();
+  by('asStudent').setAttribute('aria-pressed',String(!teaching));by('asTeacher').setAttribute('aria-pressed',String(teaching));
+  box.querySelector('h2').textContent=teaching?'教师登录':'学生登录';
+  box.querySelector('.hint').textContent=teaching?'使用已开通教师权限的手机号登录，或使用下方已有邮箱账号。':'首次用手机号登录会自动注册。登录后可保存成绩和提交作业。';
+  by('guest').hidden=by('guest').nextElementSibling.hidden=teaching;
+  by('phone-verify').querySelector('button').textContent=teaching?'进入教学工作室':'登录并进入练习室';
+ };
+ by('asStudent').onclick=()=>{switchRole(false);draw()};by('asTeacher').onclick=()=>{switchRole(true);draw()};draw();
+}
+function flip(){
+ let b=node('button',teaching?'切换到学生端':'切换到教师端',view);
+ b.className='quiet';b.onclick=()=>{switchRole(!teaching);refresh().catch(failT)};
+}
+function failT(e){status.textContent='加载失败，请检查网络后刷新。';}
+const todayCN=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Shanghai'}).format(new Date());
+async function teacherHome(profile,version){
+ const code=await checked(client.rpc('my_teacher_code'));
+ if(version!==renderVersion)return;
+ if(!code){node('p','此账号尚未开通教师权限。请联系星源艺术核实身份后开通。',view);flip();addLogout();return}
+ dailyState.user=profile.id;
+ view.innerHTML=`<section class="welcome"><div><h2>${safe(profile.name)}，你好</h2><p>把教师代码发给学生。学生在「作业与点评」中关联后，你就能查看练习并布置作业。</p><code>${safe(code)}</code> <button id="copyCode">复制代码</button></div></section><nav class="dailyNav" id="teacherNav"></nav><section><div class="two"><label>我的学生<select id="pupil"></select></label><label>练习日期<input type="date" id="day" value="${todayCN()}" max="${todayCN()}"></label></div><button id="reloadT">刷新名单和记录</button><button class="quiet" id="prevDay">前一天</button><button class="quiet" id="todayT">今天</button><p id="ts" role="status"></p></section><div id="workspace"></div>`;
+ flip();addLogout();by('teacherNav').append(view.lastElementChild.previousElementSibling,view.lastElementChild);
+ by('copyCode').onclick=async e=>{try{await navigator.clipboard.writeText(code);e.target.textContent='已复制'}catch{e.target.textContent='请长按代码复制'}};
+ const uid=profile.id,sel=by('pupil'),date=by('day'),out=by('workspace'),msg=by('ts');
+ let serial=0;
+ async function load(roster=false){
+ const seq=++serial;out.replaceChildren();msg.textContent='正在读取…';
+ try{
+ if(roster){
+ const prior=sel.value,links=await checked(client.from('classes').select('student_id').eq('teacher_id',uid));
+ const people=links.length?await checked(client.from('profiles').select('id,name').in('id',links.map(x=>x.student_id))):[];
+ if(seq!==serial||!out.isConnected)return;
+ sel.replaceChildren();for(const p of people)node('option',p.name,sel).value=p.id;
+ if(people.some(p=>p.id===prior))sel.value=prior;
+ }
+ const sid=sel.value,day=date.value;
+ if(!sid){msg.textContent='还没有关联学生。学生输入代码后，点击刷新名单。';return}
+ if(!day||day>todayCN()){msg.textContent='请选择今天或之前的日期。';return}
+ let start=new Date(day+'T00:00:00+08:00'),end=new Date(+start+86400000);
+ const [diary,records,comments,tasks]=await Promise.all([
+ checked(client.from('practice_diary').select('*').eq('user_id',sid).eq('practice_date',day)),
+ checked(client.from('training_records').select('*').eq('user_id',sid).gte('completed_at',start.toISOString()).lt('completed_at',end.toISOString()).order('completed_at',{ascending:false})),
+ checked(client.from('practice_comments').select('*').eq('teacher_id',uid).eq('student_id',sid).eq('practice_date',day).order('created_at',{ascending:false})),
+ checked(client.from('assignments').select('id,title,instructions,created_at,submissions(body),feedback(body)').eq('teacher_id',uid).eq('student_id',sid).order('created_at',{ascending:false}))
+ ]);
+ if(seq!==serial||!out.isConnected)return;
+ msg.textContent=sel.selectedOptions[0].textContent+' · '+day+'（北京时间）';
+ let graded=records.filter(r=>r.mode!=='sight');
+ out.innerHTML=`<div class="stats"><div>日记时长<strong>${diary.reduce((a,r)=>a+r.minutes,0)} 分钟</strong></div><div>训练作答<strong>${records.length} 次</strong></div><div>正确率<strong>${graded.length?Math.round(100*graded.filter(r=>r.correct).length/graded.length)+'%':'—'}</strong></div></div><nav class="dailyNav"><button id="goA">布置作业</button><button class="quiet" id="goF">作业与点评</button></nav><section id="report"><h2>当日练习</h2></section><section id="compose"><h2>布置作业</h2><form id="assignT">${input('作业标题','title','text','maxlength="120"')}<label>练习要求<textarea name="instructions" required maxlength="4000" placeholder="写明题号、练习要求和提交时间"></textarea></label>${button('发布给所选学生')}</form></section><section id="tasks"><h2>全部作业</h2></section>`;
+ by('goA').onclick=()=>by('compose').scrollIntoView();by('goF').onclick=()=>by('tasks').scrollIntoView();
+ const report=by('report');
+ if(!diary.length&&!records.length)node('p','这一天还没有上传练习记录。',report);
+ for(const r of diary){node('h3',r.repertoire+' · '+r.minutes+' 分钟',report);node('p',r.notes,report)}
+ const detail=node('details','',report);node('summary','逐题记录（'+records.length+'）',detail);
+ for(const r of records)node('p',r.question_id+' · '+r.kind+' · '+(r.mode==='sight'?r.self_rating||'未自评':r.correct?'正确':'答错')+' · '+r.seconds+' 秒',detail);
+ node('h3','当日点评',report);for(const c of comments)node('p',c.body,report);
+ const bind=(id,table,fields,anchor)=>{const f=by(id);f.onsubmit=async e=>{e.preventDefault();const b=f.querySelector('button');b.disabled=true;const data=Object.fromEntries(new FormData(f));if(Object.values(data).some(t=>!t.trim())){b.disabled=false;node('p','请填写有效内容。',f);return}
+ try{await checked(client.from(table).insert({...fields,...data}));if(seq!==serial||!out.isConnected)return;await load();if(out.isConnected){msg.textContent+=' · 已发布';by(anchor)?.scrollIntoView()}}catch{node('p','未能确认发布，请先刷新核对。',f);b.disabled=false}}};
+ report.insertAdjacentHTML('beforeend','<form id="comment"><textarea name="body" maxlength="2000" required placeholder="给这一天的练习写点评"></textarea>'+button('发布当日点评')+'</form>');
+ bind('comment','practice_comments',{student_id:sid,practice_date:day},'report');bind('assignT','assignments',{teacher_id:uid,student_id:sid},'tasks');
+ if(!tasks.length)node('p','暂无作业。',by('tasks'));
+ for(const t of tasks){let a=node('article','',by('tasks')),sub=t.submissions?.body,feed=t.feedback?.body;node('h3',t.title,a);node('p',t.instructions,a);node('p',sub?'学生提交 · '+sub:'待提交',a);if(feed)node('p','我的点评 · '+feed,a);else if(sub){let f=node('form','',a);f.id='f'+t.id;f.innerHTML='<textarea required maxlength="5000" name="body" placeholder="写下作业点评"></textarea>'+button('发布作业点评');bind(f.id,'feedback',{assignment_id:t.id},'tasks')}}
+ }catch{if(seq===serial)msg.textContent='暂时无法加载，请点击刷新名单和记录。'}
+ }
+ sel.onchange=date.onchange=()=>load();by('reloadT').onclick=()=>load(true);by('todayT').onclick=()=>{date.value=todayCN();load()};by('prevDay').onclick=()=>{date.stepDown();load()};await load(true)
+}
+
+identity();
+function authForm() {
+  view.className='login';
+  view.innerHTML='<section><h2>学生登录</h2><p class="hint">首次用手机号登录会自动注册。登录后，练习记录会保存到你的账号。</p><form id="phone-auth">'+
+    input('手机号','phone','tel','inputmode="tel" placeholder="中国大陆手机号" autocomplete="tel-national"')+
+    '<button type="submit">获取验证码</button></form><form id="phone-verify">'+input('短信验证码','otp','text','inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="6 位验证码"')+
+    '<button type="submit">登录并进入练习室</button></form><button id="guest">免登录，直接练习</button><p class="hint">免登录练习不计入个人成绩。</p><details><summary>已有邮箱账号登录</summary><form id="auth">'+input('邮箱','email','email')+input('密码','password','password')+button('登录')+'</form></details></section>';
+  document.getElementById('guest').onclick=()=>location.assign('./training.html');
+  form('auth',async data=>{await checked(client.auth.signInWithPassword({email:data.get('email').trim(),password:data.get('password')}));await refresh()});
+  roleLogin();
+  const send = document.getElementById('phone-auth');
+  const verify = document.getElementById('phone-verify');
+  const phone = send.elements.phone, otp = verify.elements.otp;
+  const request = send.querySelector('button'), enter = verify.querySelector('button');
+  const notice = document.createElement('p');
+  notice.setAttribute('role','status');
+  send.after(notice);
+  let busy = false, until = 0, timer;
+  try { until = Math.min(Number(sessionStorage.getItem('smsUntil')) || 0, Date.now()+60000); } catch {}
+  function update(){
+    clearTimeout(timer);
+    if (!send.isConnected) return;
+    const seconds = Math.ceil((until-Date.now())/1000);
+    request.disabled = busy || seconds > 0;
+    enter.disabled = busy;
+    phone.readOnly = otp.readOnly = busy;
+    request.textContent = seconds > 0 ? seconds+' 秒后可重发' : until ? '重新获取验证码' : '获取验证码';
+    if (seconds > 0) timer = setTimeout(update, 1000);
+  }
+  update();
+  phone.oninput = () => { otp.value=''; notice.textContent=''; };
+  send.onsubmit = verify.onsubmit = async event => {
+    event.preventDefault();
+    const sending = event.currentTarget === send;
+    if (busy || (sending && Date.now()<until)) return;
+    const digits = phone.value.replace(/[\s()-]/g,'').replace(/^(?:\+?86|0086)(?=1\d{10}$)/,'');
+    if (!/^1[3-9]\d{9}$/.test(digits)) { notice.textContent='请输入正确的 11 位中国大陆手机号。'; phone.focus(); return; }
+    phone.value = digits;
+    const number = '+86'+digits;
+    const token = otp.value.trim();
+    if (!sending && !/^\d{6}$/.test(token)) { notice.textContent='请输入短信中的 6 位数字。'; otp.focus(); return; }
+    busy=true;
+    update();
+    status.textContent='';
+    notice.textContent = sending ? '正在请求短信，请稍候…' : '正在验证…';
+    try {
+      if (sending) {
+        await checked(client.auth.signInWithOtp({phone:number}));
+        until=Date.now()+60000;
+        try { sessionStorage.setItem('smsUntil',String(until)); } catch {}
+        otp.value='';
+        notice.textContent='已请求向尾号 '+digits.slice(-4)+' 发送短信。没收到请检查拦截记录，倒计时结束后可重发。';
+      } else {
+        await checked(client.auth.verifyOtp({phone:number,token,type:'sms'}));
+        await refresh();
+      }
+    } catch(error) {
+      const msg=String(error.message||'');
+      const wait=msg.match(/after (\d+) seconds/i);
+      if (wait) until=Date.now()+Number(wait[1])*1000;
+      notice.textContent = wait || error.status===429 || /rate.limit/i.test(msg) ? '请求过于频繁，请稍后再试。'
+        : /network|fetch|timeout/i.test(msg) ? '连接超时或网络异常。若已收到短信，可直接输入验证码。'
+        : !sending && /expired|invalid|otp_disabled/i.test(msg) ? '验证码错误或已过期，请核对手机号和最新短信。'
+        : sending ? '短信服务暂时无法发送，请稍后重试。' : '登录未完成，请稍后重试。';
+    } finally { busy=false; update(); }
+  };
+}
+async function refresh(legacy = false) {
+closeDailyTraining();view.className="";status.textContent="";
+  const version = ++renderVersion;
+  view.replaceChildren();
+  if (!client) {
+    node('p', '登录服务加载失败，请刷新重试。', view);
+    return;
+  }
+  const { session } = await checked(client.auth.getSession());
+  if (version !== renderVersion) return;
+  if (!session) {authForm();return;}
+  const id = session.user.id;
+  const profile = await checked(client.from('profiles').select('id,name,role').eq('id',id).maybeSingle());
+  if (version !== renderVersion) return;
+  if (!profile) {
+    view.innerHTML = '<section><h2>设置姓名</h2><form id="profile">' + input('显示姓名','name','text','maxlength="60"') + button('进入课堂') + '</form></section>';
+    form('profile',async data=>{await checked(client.rpc('create_profile',{display_name:data.get('name')}));await refresh();});
+    addLogout();
+    return;
+  }
+  if(teaching){await teacherHome(profile,version);return}
+  if(profile.role!=='student'){node('p','这是教师账号，请进入教师端。',view);flip();addLogout();return;}
+  if (!legacy) {await openDaily(profile);if(version===renderVersion && await checked(client.rpc('my_teacher_code')) && version===renderVersion)flip();return;}
+const back=node('button','返回我的日常记录',view);back.onclick=()=>refresh();
+  dailyState.user=id;
+  let relations, assignments, profiles, code;
+  [relations,assignments,profiles,code] = await Promise.all([
+    checked(client.from('classes').select('student_id,teacher_id').eq('student_id',id)),
+    checked(client.from('assignments').select('id,title,instructions,teacher_id,student_id,submissions(body),feedback(body)').eq('student_id',id).order('created_at',{ascending:false})),
+    checked(client.from('profiles').select('id,name')),
+    null,
+  ]);
+  if (version !== renderVersion) return;
+  const names=new Map(profiles.map(person=>[person.id,person.name]));
+  node('h2',profile.name+' · '+'学生',view);
+  addLogout();
+  const connection=node('section','',view);
+  {
+    connection.innerHTML='<form id="join">'+input('老师发给你的教师代码','code')+button('关联老师')+'</form>';
+    form('join',async data=>{await checked(client.rpc('join_teacher',{code:data.get('code').trim()}));await refresh(true);});
+    const teachers=relations.filter(r=>r.student_id===id).map(r=>names.get(r.teacher_id)).filter(Boolean);
+    node('p',teachers.length?'已关联老师 · '+teachers.join('、'):'尚未关联老师',connection);
+  }
+  node('p','关联后，老师可以查看你的练习日记和答题记录。',connection);
+  const comments=await checked(client.from('practice_comments').select('practice_date,body,teacher_id').eq('student_id',id).order('created_at',{ascending:false}));
+  if(version!==renderVersion)return;
+  const box=node('section','',view);node('h2','老师的每日点评',box);
+  if(!comments.length)node('p','暂无每日点评。',box);
+  for(const c of comments){node('h3',c.practice_date+' · '+(names.get(c.teacher_id)||'老师'),box);node('p',c.body,box)}
+  node('h2','作业',view);
+  if (!assignments.length) node('p','暂无作业。',view);
+  assignments.forEach(task => {
+    const card=node('article','',view);
+    node('h3',task.title,card);
+    node('p',('教师 · '+names.get(task.teacher_id)),card);
+    node('p',task.instructions,card);
+    const submission=task.submissions?.body, feedback=task.feedback?.body;
+    if(submission)node('p','提交内容 · '+submission,card);
+    if(feedback)node('p','教师点评 · '+feedback,card);
+    const studentCanSubmit=profile.role==='student'&&!submission;
+    const teacherCanComment=false;
+    if(studentCanSubmit||teacherCanComment){
+      const formId='task-'+task.id;
+      card.insertAdjacentHTML('beforeend','<form id="'+formId+'"><label>'+(studentCanSubmit?'练习结果或作品链接':'点评')+'<textarea name="body" required maxlength="5000"></textarea></label>'+button(studentCanSubmit?'提交作业':'发布点评')+'</form>');
+      form(formId,async data=>{
+        await checked(client.from(studentCanSubmit?'submissions':'feedback').insert({assignment_id:task.id,body:data.get('body')}));
+        await refresh(true);
+      });
+    }
+  });
+}
+function addLogout(){
+  const logout=node('button','退出登录',view);
+  logout.onclick=async()=>{
+    ++renderVersion;
+    view.replaceChildren();
+    try{await checked(client.auth.signOut());clearDaily();await refresh();}
+    catch(error){status.textContent='退出未完成。'+error.message;}
+  };
+}
+window.addEventListener('load',()=>refresh().catch(error=>{status.textContent='暂时无法打开学习记录。'+error.message;}));
+
+/* Account-owned learning diary; training data comes only from the embedded trainer. */
+const dailyState = {user:null, frame:null, rows:[], diary:[], student:null, busy:false};
+const dayKey = value => new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(value)).replaceAll('/','-');
+const safe = value => String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const outboxKey = uid => 'mentor-outbox-v1:'+uid;
+function pending(uid){try{return JSON.parse(localStorage.getItem(outboxKey(uid))||'[]');}catch{return [];}}
+function storePending(uid,rows){localStorage.setItem(outboxKey(uid),JSON.stringify(rows));}
+function syncNotice(text){const el=document.getElementById('syncNotice');if(el)el.textContent=text;}
+function syncTraining(){
+ if(dailyState.syncPromise)return dailyState.syncPromise;
+ dailyState.syncPromise=runTrainingSync().finally(()=>{dailyState.syncPromise=null;});
+ return dailyState.syncPromise;
+}
+async function runTrainingSync(){
+ if(dailyState.busy||!dailyState.user)return;
+ const uid=dailyState.user;dailyState.busy=true;
+ try{
+  while(pending(uid).length){
+   const row=pending(uid)[0];
+   const {data:{session}}=await client.auth.getSession();
+   if(session?.user.id!==uid)break;
+   const {error}=await client.from('training_records').insert(row);
+   if(error&&error.code!=='23505')throw error;
+   storePending(uid,pending(uid).filter(r=>r.id!==row.id));
+  }
+  syncNotice(pending(uid).length?'有记录等待同步，请保持登录。':'训练记录已保存到账号');
+ }catch{syncNotice('网络暂不可用，记录已暂存在此设备。联网后点击“重试同步”，请勿清除浏览器数据。');}
+ finally{dailyState.busy=false;}
+}
+window.addEventListener('online',syncTraining);
+window.addEventListener('message',async event=>{
+ if(event.origin!==location.origin||!dailyState.frame||event.source!==dailyState.frame.contentWindow||event.data?.type!=='mentor-attempt-v1')return;
+ const row=event.data.record,uid=dailyState.user;
+ if(!uid||!row||typeof row.id!=='string'||typeof row.question_id!=='string')return;
+ const record={id:row.id,user_id:uid,question_id:row.question_id,kind:row.kind,mode:row.mode,answer:row.answer??null,correct:row.correct??null,score:row.score??null,max_score:row.max_score??null,seconds:Math.min(86400,Math.max(0,Math.round(row.seconds||0))),self_rating:row.self_rating??null,completed_at:new Date().toISOString()};
+ try{const rows=pending(uid);if(!rows.some(r=>r.id===record.id))rows.push(record);storePending(uid,rows);}
+ catch{syncNotice('此设备无法暂存记录，请先停止训练，避免记录丢失。');return;}
+ syncNotice('正在保存训练记录…');await syncTraining();
+});
+function closeDailyTraining(){
+ const dialog=document.getElementById('dailyTrainer');
+ if(dialog?.open)dialog.close();
+ if(dailyState.frame){dailyState.frame.src='about:blank';dailyState.frame=null;}
+}
+function clearDaily(){closeDailyTraining();dailyState.user=null;dailyState.rows=[];dailyState.diary=[];dailyState.student=null;}
+client?.auth.onAuthStateChange((event,session)=>{
+ if(dailyState.user&&session?.user.id!==dailyState.user){clearDaily();view.replaceChildren();status.textContent='账号状态已变化，请刷新页面后继续。';}
+});
+async function openDaily(profile){
+ dailyState.user=profile.id;
+ dailyState.student=null;
+ view.innerHTML=`<section class="welcome"><div><p class="eyebrow">MY MUSIC JOURNAL</p><h2>${safe(profile.name)}，今天想练什么？</h2><p>每天留下一点记录，看见自己的进步。</p></div><button id="dailyLogout" class="quiet">退出登录</button></section>
+ <nav class="dailyNav"><button id="showMine">练习日记</button><button id="startTraining">开始训练</button><button id="legacyClass" class="quiet">作业与点评</button></nav>
+ <p id="syncNotice" role="status"></p><button id="retrySync" class="quiet small">重试同步</button>
+ <div id="dailyStats" class="stats"></div>
+ <div class="dailyGrid"><section id="diaryEditor"><p class="eyebrow">TODAY’S PRACTICE</p><h2>记一次练习</h2><form id="diaryForm"><input name="entryId" type="hidden"><div class="two"><label>练习日期<input name="date" type="date" required value="${dayKey(Date.now())}" max="${dayKey(Date.now())}"></label><label>练习时长（分钟）<input name="minutes" type="number" min="1" max="1440" required placeholder="例如 30"></label></div><label>曲目 / 练习内容<input name="repertoire" maxlength="200" required placeholder="例如：音阶、车尔尼第 8 条、视唱"></label><label>心得与遇到的问题<textarea name="notes" maxlength="4000" rows="4" placeholder="今天哪里进步了？哪里还需要再练？"></textarea></label><button type="submit">保存练习日记</button><button type="button" id="cancelDiary" class="quiet">清空 / 取消修改</button></form><p class="hint">日记由你填写。网站训练会另外自动记录，不会和手填时长相加。</p></section>
+ <section><p class="eyebrow">YOUR ROUTINE</p><h2>今天从这里开始</h2><p>乐理、听音、节奏、旋律、视唱与模拟考试。</p><button id="startTraining2">进入训练中心</button><p class="hint">交答案后自动记录题号与成绩。视唱记录完成时长和自评，暂不自动判断音准。</p><div id="teacherStudents"></div></section></div>
+ <section><div class="historyHead"><div><p class="eyebrow">LEARNING HISTORY</p><h2 id="historyTitle">我的历史记录</h2></div><label>查看日期<input type="date" id="historyDate"></label><button id="clearDate" class="quiet">全部日期</button></div><div class="dailyNav"><button id="historyDiary">练习日记</button><button id="historyTraining">训练记录</button><button id="historyWrong">待复习错题</button></div><p id="historySummary"></p><div id="dailyHistory"></div><button id="loadMore" class="quiet">加载更早记录</button></section>
+ <dialog id="dailyTrainer"><div class="trainerHead"><button id="exitTraining">结束训练，查看记录</button><span>完成作答后自动保存 · 视唱需点击“唱完了”</span></div><iframe id="dailyFrame" title="训练中心"></iframe></dialog>`;
+ document.getElementById('dailyLogout').onclick=async()=>{try{await checked(client.auth.signOut());clearDaily();await refresh();}catch(e){status.textContent='退出失败，请重试。';}};
+ document.getElementById('legacyClass').onclick=()=>refresh(true);
+ document.getElementById('showMine').onclick=()=>document.getElementById("diaryEditor").scrollIntoView();
+ const start=(qid)=>{
+  const frame=document.getElementById('dailyFrame');dailyState.frame=frame;
+  frame.src='./training.html'+(qid?'?question='+encodeURIComponent(qid):'');
+  document.getElementById('dailyTrainer').showModal();
+ };
+ for(const id of ['startTraining','startTraining2'])document.getElementById(id).onclick=()=>start();
+ document.getElementById('exitTraining').onclick=()=>document.getElementById('dailyTrainer').close();
+ document.getElementById('dailyTrainer').onclose=async()=>{closeDailyTraining();await syncTraining();await loadDaily(profile);};
+ document.getElementById('retrySync').onclick=async()=>{await syncTraining();await loadDaily(profile);};
+ document.getElementById('cancelDiary').onclick=()=>{document.getElementById('diaryForm').reset();document.querySelector('[name=entryId]').value='';};
+ form('diaryForm',async data=>{
+  const row={user_id:profile.id,practice_date:data.get('date'),minutes:Number(data.get('minutes')),repertoire:data.get('repertoire').trim(),notes:data.get('notes').trim()};
+  if(!row.repertoire||row.practice_date>dayKey(Date.now()))throw new Error('请填写练习内容，并选择今天或过去的日期。');
+  const entryId=data.get('entryId');
+  await checked(entryId?client.from('practice_diary').update(row).eq('id',entryId).eq('user_id',profile.id):client.from('practice_diary').insert(row));
+  document.getElementById('diaryForm').reset();document.querySelector('[name=entryId]').value='';status.textContent='练习日记已保存到账号。';await loadDaily(profile);
+ });
+ let mode='diary',limit=100;
+ const draw=()=>renderDailyHistory(mode,start,profile);
+ ['Diary','Training','Wrong'].forEach((label,i)=>document.getElementById('history'+label).onclick=()=>{mode=['diary','training','wrong'][i];draw();});
+ document.getElementById('historyDate').onchange=draw;
+ document.getElementById('clearDate').onclick=()=>{document.getElementById('historyDate').value='';draw();};
+ document.getElementById('loadMore').onclick=async()=>{limit+=100;await loadDaily(profile,limit);draw();};
+ dailyState.draw=draw;
+ await syncTraining();await loadDaily(profile);
+ if(new URLSearchParams(location.search).get('train')==='1'){
+  history.replaceState(null,'',location.pathname);start();
+ }
+}
+async function loadDaily(profile,limit=100){
+ const uid=dailyState.student||profile.id;
+ const [diary,rows]=await Promise.all([
+  checked(client.from('practice_diary').select('*').eq('user_id',uid).order('practice_date',{ascending:false}).order('created_at',{ascending:false}).limit(limit)),
+  checked(client.from('training_records').select('*').eq('user_id',uid).order('completed_at',{ascending:false}).limit(limit))
+ ]);
+ if(dailyState.user!==profile.id||(dailyState.student||profile.id)!==uid)return;
+ dailyState.diary=diary;dailyState.rows=rows;
+ const today=dayKey(Date.now()),todayDiary=diary.filter(r=>r.practice_date===today),todayRows=rows.filter(r=>dayKey(r.completed_at)===today),graded=todayRows.filter(r=>r.mode!=='sight');
+ document.getElementById('dailyStats').innerHTML=[['今日手填练习',todayDiary.reduce((a,r)=>a+r.minutes,0)+' 分钟'],['今日训练作答',todayRows.length+' 次'],['今日答题正确率',graded.length?Math.round(100*graded.filter(r=>r.correct).length/graded.length)+'%':'—']].map(([label,value])=>`<div><span>${label}</span><strong>${value}</strong></div>`).join('');
+ document.getElementById('loadMore').hidden=diary.length<limit&&rows.length<limit;
+ document.getElementById('historySummary').textContent=`已加载 ${diary.length} 篇日记、${rows.length} 次训练。统计基于已加载记录；训练时长为页面活跃时长。`;
+ dailyState.draw?.();
+}
+function renderDailyHistory(mode,start,profile){
+ const date=document.getElementById('historyDate').value,other=!!dailyState.student;
+ let rows=mode==='diary'?dailyState.diary:dailyState.rows;
+ if(mode==='wrong'){
+  const latest=new Map();for(const r of rows)if(r.mode!=='sight'&&!latest.has(r.question_id))latest.set(r.question_id,r);
+  rows=[...latest.values()].filter(r=>!r.correct);
+ }
+ if(date)rows=rows.filter(r=>(mode==='diary'?r.practice_date:dayKey(r.completed_at))===date);
+ const target=document.getElementById('dailyHistory');
+ target.innerHTML=rows.length?rows.map(r=>mode==='diary'?`<article class="entry"><div class="entryMeta">${safe(r.practice_date)} · ${r.minutes} 分钟</div><h3>${safe(r.repertoire)}</h3><p>${safe(r.notes)||'没有填写心得'}</p>${!other?`<button class="quiet" data-edit-diary="${r.id}">修改这篇</button>`:''}</article>`:`<article class="entry"><div class="entryMeta">${safe(new Date(r.completed_at).toLocaleString('zh-CN',{timeZone:'Asia/Shanghai'}))} · ${Math.round(r.seconds/60*10)/10} 分钟</div><h3>${safe(r.kind)} · ${safe(r.question_id)}</h3><p>${r.mode==='sight'?'视唱完成 · 自评：'+safe(r.self_rating||'未填写'):(r.correct?'答对':'待复习')+' · '+r.score+' / '+r.max_score+' 分'}${r.mode==='exam'?' · 模拟考试':''}</p>${r.mode!=='sight'?'<details><summary>查看作答</summary><p>'+safe(r.answer===null?'未作答':typeof r.answer==='string'?r.answer:JSON.stringify(r.answer))+'</p></details>':''}<button class="quiet" data-retry="${safe(r.question_id)}">打开此题复习</button></article>`).join(''):`<p class="empty">${mode==='diary'?'还没有练习日记，写下今天的第一篇吧。':mode==='wrong'?'已加载记录中没有待复习错题。':'还没有训练记录，完成一道题后会自动出现在这里。'}</p>`;
+ target.querySelectorAll('[data-retry]').forEach(b=>b.onclick=()=>start(b.dataset.retry));
+ target.querySelectorAll('[data-edit-diary]').forEach(b=>b.onclick=()=>{
+  const row=dailyState.diary.find(r=>r.id===b.dataset.editDiary),f=document.getElementById('diaryForm');
+  for(const [k,v] of Object.entries({entryId:row.id,date:row.practice_date,minutes:row.minutes,repertoire:row.repertoire,notes:row.notes}))f.elements[k].value=v;
+  document.getElementById('diaryEditor').scrollIntoView({behavior:'smooth'});
+ });
+}
+
+</script></html>
