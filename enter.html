@@ -1,8 +1,15 @@
 <!doctype html>
 <html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>星源艺术 · Music Mentor</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#fff9ec,#deede5);color:#173f35;font:16px system-ui;min-height:100vh;min-height:100svh;display:grid;place-items:center}main{width:min(100%,470px);padding:36px 24px;text-align:center}i{font:italic clamp(35px,11vw,50px) Baskerville,Georgia,serif}header{letter-spacing:5px;font-size:14px;margin:10px 0 52px}h1{font-size:23px;margin-bottom:24px}a{display:flex;align-items:center;text-align:left;gap:16px;color:inherit;background:#ffffffdb;text-decoration:none;padding:24px 18px;border-radius:22px;margin:14px 0;box-shadow:0 5px 24px #274a3410}a:active{background:#edf6ed}b{font-size:20px}small{display:block;color:#516b62;margin-top:6px;font-size:13px}svg{width:44px;height:44px;padding:9px;background:#e6f1ea;border-radius:14px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round}a+a svg{background:#f8eed9}a:after{content:'›';margin-left:auto;font-size:26px}footer{font-size:13px;margin-top:30px;color:#516b62}</style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 100% 0,#f9efdc,transparent 60%),linear-gradient(165deg,#fafaf5 32%,#e3eee8);color:#153e35;font:16px system-ui;min-height:100vh;min-height:100svh;display:grid;grid-template-columns:100%;place-items:center}
+main{width:min(100%,450px);padding:32px 22px;text-align:center}i{display:block;font:italic clamp(38px,12vw,54px)/1.15 Baskerville,Georgia,serif}
+header{display:flex;align-items:center;justify-content:center;gap:14px;font-size:14px;letter-spacing:4px;text-indent:4px;margin:10px 0 48px;color:#496558}header:before,header:after{content:'';width:32px;height:1px;background:#bcab83}
+h1{font-size:16px;font-weight:500;letter-spacing:1px;text-align:left;margin:0 0 14px 2px;color:#466357}
+a{display:grid;grid-template-columns:50px minmax(0,1fr) 16px;align-items:center;text-align:left;gap:15px;color:inherit;background:white;text-decoration:none;padding:22px 18px;border-radius:18px;margin:12px 0;border:1px solid #20473912;box-shadow:0 6px 20px #274a340a}a:active,a:hover{background:#f5fbf7;border-color:#a9c4b5}b{display:block;font-size:19px;line-height:26px}small{display:block;color:#61736b;margin-top:4px;font-size:13px;line-height:20px}
+svg{width:100%;aspect-ratio:1;padding:11px;background:#e3f2ea;color:#28664f;border-radius:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round}a+a svg{background:#fbf0dc;color:#92672c}a:after{content:'';width:8px;height:8px;border:solid #678276;border-width:1.8px 1.8px 0 0;transform:rotate(45deg)}footer{font-size:13px;margin-top:26px;color:#61736b}
+@media(max-width:360px){main{padding:24px 16px}a{grid-template-columns:44px minmax(0,1fr) 12px;gap:11px;padding:18px 14px}svg{padding:9px}}
+</style>
 <main><i>Music Mentor</i><header>星源艺术</header><h1>请选择你的身份</h1>
-<a href="student.html"><svg viewBox="0 0 24 24"><path d="M9 17V5l12-3v13M9 9l12-3"/><ellipse cx="5.5" cy="18" rx="3.5" ry="3"/><ellipse cx="17.5" cy="15" rx="3.5" ry="3"/></svg><div><b>我是学生</b><small>记录练习、交作业、看点评</small></div></a>
-<a href="teacher.html"><svg viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v15q5-2 10 1 5-3 10-1V5q-5-2-10 1v15"/></svg><div><b>我是老师</b><small>查看练习、布置作业、写点评</small></div></a>
-<footer>首次使用请在选择身份后用手机号登录</footer></main></html>
+<a href="student.html"><svg viewBox="0 0 24 24"><path d="M9 17V5l12-3v13M9 9l12-3"/><ellipse cx="5.5" cy="18" rx="3.5" ry="3"/><ellipse cx="17.5" cy="15" rx="3.5" ry="3"/></svg><div><b>我是学生</b><small>记录练习，查看老师点评</small></div></a>
+<a href="teacher.html"><svg viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v15q5-2 10 1 5-3 10-1V5q-5-2-10 1v15"/></svg><div><b>我是老师</b><small>布置作业，点评学生练习</small></div></a>
+<footer>选择身份后，用手机号登录</footer></main></html>
