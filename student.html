@@ -7,7 +7,84 @@
 *{box-sizing:border-box}body{margin:0;background:#f3f4ee;color:#26382f;font:16px/1.55 system-ui,sans-serif}header,main{max-width:860px;margin:auto;padding:20px}header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}article,section{background:#fff;border-radius:16px;padding:22px;margin-bottom:14px;border:1px solid #dfe4db}h1,h2,h3{margin:0 0 12px}p{white-space:pre-wrap}label{display:block;margin:10px 0}input,textarea,select,button{font:inherit;padding:9px 12px;border:1px solid #b5c4ba;border-radius:8px;background:#fff}input,textarea,select{display:block;width:100%;margin-top:4px}button{background:#315745;color:white;cursor:pointer;margin:3px 5px 3px 0}button:disabled{opacity:.55}a{color:#315745}code{overflow-wrap:anywhere}#status{min-height:1.55em}form{margin-bottom:12px}
 
 main,header{max-width:1120px}h1{font-size:clamp(26px,4vw,36px)}.welcome{display:flex;justify-content:space-between;align-items:start;gap:20px;background:#e9f0e9}.welcome h2{font-size:26px}.eyebrow{font-size:12px;letter-spacing:.13em;color:#68796b;margin:0 0 10px}.quiet{background:transparent;color:#315745}.small{font-size:14px}.dailyNav{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}.dailyGrid{display:grid;grid-template-columns:1.3fr 1fr;gap:20px}.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:20px 0}.stats>div{background:#fff;padding:20px;border-radius:14px;border:1px solid #dfe4db}.stats span{display:block;color:#657067;font-size:14px}.stats strong{font-size:26px;display:block;margin-top:8px}.hint,.entryMeta{color:#657067;font-size:14px}.historyHead{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}.entry{background:#f9faf7;margin:12px 0;border-radius:10px}.entry p{overflow-wrap:anywhere}.entryMeta{margin-bottom:8px}.empty{padding:30px 0;color:#657067}#dailyTrainer{width:100vw;height:100dvh;max-width:none;max-height:none;padding:0;border:0;background:#eef2f7}.trainerHead{min-height:60px;padding:8px 16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}.trainerHead span{font-size:14px}#dailyFrame{width:100%;height:calc(100% - 80px);border:0}#syncNotice{margin:8px 0;font-size:14px}button:focus-visible,a:focus-visible{outline:3px solid #668f76;outline-offset:3px}@media(max-width:720px){main,header{padding:16px}.dailyGrid{grid-template-columns:1fr}.stats{gap:8px}.stats>div{padding:12px}.stats strong{font-size:20px}.welcome h2{font-size:22px}.two{grid-template-columns:1fr}.trainerHead span{display:none}}
-body{background:linear-gradient(160deg,#e3ece3,#faf8f1 60%);min-height:100vh}header{color:#234c3c;font-size:14px}header strong{font:italic 26px Georgia,serif}h1{font-family:Songti SC,serif}#status:empty{display:none}#status{color:#924020}#view.login{max-width:490px;margin:auto}main:has(.login){max-width:530px}section{padding:clamp(16px,4vw,28px)}button{min-height:46px;border:none}input{font-size:16px;min-width:0}#phone-auth{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end}#phone-auth label,#phone-auth button{margin:0}#phone-auth button{font-size:14px}#phone-verify button, #guest{width:100%;margin:6px 0}#guest{background:#e7f0ea;color:#214936}details{margin-top:16px}summary{cursor:pointer;color:#345846}#view p:empty{display:none}.dailyNav{gap:5px}.dailyNav button{margin:0;flex:1;padding:8px 4px;font-size:15px}.stats>div{min-width:0}.dailyGrid>*{min-width:0}.welcome{flex-wrap:wrap}#dailyTrainer{height:100vh;height:100dvh;border:0}#dailyFrame{flex:1;min-height:0}#dailyTrainer[open]{display:flex;flex-direction:column}.trainerHead{padding-top:max(8px,env(safe-area-inset-top))}#dailyTrainer iframe{width:100%}body:has(dialog[open]){overflow:hidden}article{overflow-wrap:anywhere}.roles{display:flex;padding:4px;background:#edf1eb;border-radius:12px;margin-bottom:24px}.roles button{flex:1;margin:0;background:transparent;color:#315745}.roles [aria-pressed=true]{background:#315745;color:white}code{user-select:all}#report h3{margin-top:22px}#workspace p{overflow-wrap:anywhere}#workspace textarea{min-height:105px}#workspace article{margin:12px 0;background:#fafbf9}select,input{max-width:100%}#teacherNav{justify-content:flex-end}#teacherNav button{flex:0 1 auto;padding:6px 14px}</style>
+body{background:linear-gradient(160deg,#e3ece3,#faf8f1 60%);min-height:100vh}header{color:#234c3c;font-size:14px}header strong{font:italic 26px Georgia,serif}h1{font-family:Songti SC,serif}#status:empty{display:none}#status{color:#924020}#view.login{max-width:490px;margin:auto}main:has(.login){max-width:530px}section{padding:clamp(16px,4vw,28px)}button{min-height:46px;border:none}input{font-size:16px;min-width:0}#phone-auth{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end}#phone-auth label,#phone-auth button{margin:0}#phone-auth button{font-size:14px}#phone-verify button, #guest{width:100%;margin:6px 0}#guest{background:#e7f0ea;color:#214936}details{margin-top:16px}summary{cursor:pointer;color:#345846}#view p:empty{display:none}.dailyNav{gap:5px}.dailyNav button{margin:0;flex:1;padding:8px 4px;font-size:15px}.stats>div{min-width:0}.dailyGrid>*{min-width:0}.welcome{flex-wrap:wrap}#dailyTrainer{height:100vh;height:100dvh;border:0}#dailyFrame{flex:1;min-height:0}#dailyTrainer[open]{display:flex;flex-direction:column}.trainerHead{padding-top:max(8px,env(safe-area-inset-top))}#dailyTrainer iframe{width:100%}body:has(dialog[open]){overflow:hidden}article{overflow-wrap:anywhere}.roles{display:flex;padding:4px;background:#edf1eb;border-radius:12px;margin-bottom:24px}.roles button{flex:1;margin:0;background:transparent;color:#315745}.roles [aria-pressed=true]{background:#315745;color:white}code{user-select:all}#report h3{margin-top:22px}#workspace p{overflow-wrap:anywhere}#workspace textarea{min-height:105px}#workspace article{margin:12px 0;background:#fafbf9}select,input{max-width:100%}#teacherNav{justify-content:flex-end}#teacherNav button{flex:0 1 auto;padding:6px 14px}/* Signed-in workspaces */
+body:has(#view>.welcome){background:#f5f6f2;color:#183e34}
+body:has(.welcome) header{border-bottom:1px solid #dbe3da;padding-block:17px}
+main:has(.welcome){padding-top:24px;padding-bottom:64px}
+main:has(.welcome) h1{font:650 26px/1.3 system-ui;margin-bottom:18px}
+#view:has(>.welcome){--edge:22px;--line:#e0e6df;--accent:#23634f;--gap:16px;overflow-wrap:anywhere}
+#view:has(>.welcome) :is(section,article,.stats>div){padding:var(--edge);border:1px solid var(--line);border-radius:18px;margin:0 0 var(--gap);box-shadow:0 3px 12px #173c3004}
+#view:has(>.welcome) h2{font-size:20px;line-height:1.4}
+#view:has(>.welcome) p{font-size:14px;line-height:1.7;margin:8px 0;color:#567064}
+#view:has(>.welcome) .eyebrow{color:#527664;font:600 11px/1.4 system-ui;letter-spacing:.12em;margin:0 0 7px}
+#view:has(>.welcome) button{margin:0;min-height:44px;border-radius:11px;font-size:15px;background:var(--accent);padding:10px 12px;line-height:1.4}
+#view:has(>.welcome) button.quiet,#teacherNav button:last-child{background:#edf3ee;color:#285644}
+#view:has(>.welcome) button:active{opacity:.78}
+#view:has(>.welcome) .welcome{background:linear-gradient(112deg,#184b3d,#316957);color:white;border:none;align-items:center;gap:12px}
+#view .welcome>div{flex:1;min-width:0}
+#view .welcome h2{margin:0;font-size:23px}
+#view .welcome div p{color:#e1eee6;margin-bottom:0}
+#view .welcome div .eyebrow{color:#bfdfcc}
+#view .welcome #dailyLogout,#view .welcome #copyCode{background:#ffffff20;color:white;min-height:38px;font-size:14px}
+.welcome code{display:inline-block;font:600 18px/38px monospace;letter-spacing:1px;margin:14px 10px 0 0;vertical-align:middle}
+#copyCode{vertical-align:middle;margin-top:14px!important}
+#view .dailyNav,.stats,.dailyGrid,.two{gap:12px;margin:0 0 var(--gap,16px)}
+#view:has(>.welcome) .dailyNav{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+#view .dailyNav button{padding:10px 3px}
+#view:has(>.welcome) :is(#showMine,#legacyClass,#historyDiary,#historyWrong,#historyTraining){background:white;color:#245a47;border:1px solid var(--line)}
+#view:has(>.welcome) .stats>div{margin:0;font-size:14px;color:#597164;padding:16px var(--edge)}
+#view .stats strong{font-size:24px;color:#183e34;line-height:1.25;font-variant-numeric:tabular-nums}
+#view .dailyGrid{align-items:start;gap:var(--gap)}
+#view .dailyGrid>section{margin:0}
+#view:has(>.welcome) :is(input,select,textarea){color:#203b32;background:#fafbf9;border:1px solid #d8e2da;border-radius:10px;min-width:0;min-height:46px;font-size:16px;margin-top:6px}
+#view:has(>.welcome) :is(input,select){height:46px}
+#view:has(>.welcome) input[type=date]{appearance:none;text-align:left}
+input::-webkit-date-and-time-value{text-align:left}
+#view:has(>.welcome) label{font-size:14px;font-weight:500;margin:0;min-width:0}
+#view .two{grid-template-columns:repeat(2,minmax(0,1fr));align-items:end}
+#diaryForm,#teacherNav+section,.historyHead{display:grid;gap:14px;align-items:end}
+#diaryForm{grid-template-columns:1fr 1fr}
+#diaryForm :is(.two,label),#teacherNav+section :is(.two,p){grid-column:1/-1;margin:0}
+#teacherNav+section{grid-template-columns:2fr 1fr 1fr}
+#teacherNav+section button,#diaryForm button{padding-inline:3px}
+.historyHead{grid-template-columns:1fr 180px auto;margin-bottom:18px}
+#view .historyHead h2{margin:0}
+#view #startTraining2,#view #workspace form button{width:100%;margin:12px 0}
+#view #workspace label{margin-top:12px}
+#view #teacherNav{grid-template-columns:1fr 1fr}
+#view #ts:empty{display:none}
+#view #syncNotice:not(:empty),#view #retrySync:not([hidden]){margin-bottom:14px}
+@media(max-width:720px){
+body:has(.welcome) header strong{font-size:22px}
+body:has(.welcome) header{font-size:12px;gap:4px}
+main:has(.welcome){padding-top:17px}
+main:has(.welcome) h1{font-size:23px;margin-bottom:14px}
+#view:has(>.welcome){--edge:16px;--gap:12px}
+#view .welcome h2{font-size:20px}
+#view .welcome:has(#dailyLogout){display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 4px}
+.welcome:has(#dailyLogout)>div{display:contents}
+#view .welcome div .eyebrow{margin:0}
+#view .welcome #dailyLogout{grid-area:1/2;padding:4px 10px;min-height:32px;font-size:13px}
+.welcome h2,.welcome p:not(.eyebrow){grid-column:1/-1}
+#view .welcome:has(#dailyLogout) p{margin:0}
+#view .dailyNav,#view .stats,#teacherNav+section,#diaryForm,.historyHead,#view .two{gap:8px}
+#view:has(>.welcome) .stats>div{text-align:center;padding:14px 2px;font-size:12px;border-radius:13px}
+#view .stats span{font-size:12px}
+#view .stats strong{font-size:clamp(15px,4.7vw,20px)}
+#view:has(>.welcome) :is(.dailyNav,#diaryForm,#teacherNav+section) button{font-size:14px;padding-inline:2px}
+#view .historyHead{grid-template-columns:minmax(0,1fr) auto}
+.historyHead>div{grid-column:1/-1}
+#view .two{grid-template-columns:1fr}
+#diaryForm,#teacherNav+section{row-gap:14px}
+#view #teacherNav+section{grid-template-columns:2fr 1fr 1fr}
+}
+@media(max-width:359px){main:has(.welcome),body:has(.welcome) header{padding-inline:12px}#view:has(>.welcome){--edge:13px}}
+#view .historyHead+.dailyNav button[aria-pressed=true]{background:#dceee3!important;border-color:#a4c9b3!important}
+#view .dailyGrid>section:nth-child(2){background:linear-gradient(145deg,#fffdf7,#f9f3e7)}
+#view:has(>.welcome) #syncNotice{font-size:13px}
+#view:has(>.welcome) .stats span{color:#536e60}
+#view:has(>.welcome) .entry button{margin:4px 6px 0 0}
+</style>
 <header><strong>Music Mentor</strong><span id="brand">星源艺术　学生端</span></header>
 <main><h1>我的练习室</h1><p id="status" role="status"></p><div id="view"></div></main>
 <script src="./config.js"></script>
@@ -93,7 +170,7 @@ async function teacherHome(profile,version){
  if(version!==renderVersion)return;
  if(!code){node('p','此账号尚未开通教师权限。请联系星源艺术核实身份后开通。',view);flip();addLogout();return}
  dailyState.user=profile.id;
- view.innerHTML=`<section class="welcome"><div><h2>${safe(profile.name)}，你好</h2><p>把教师代码发给学生。学生在「作业与点评」中关联后，你就能查看练习并布置作业。</p><code>${safe(code)}</code> <button id="copyCode">复制代码</button></div></section><nav class="dailyNav" id="teacherNav"></nav><section><div class="two"><label>我的学生<select id="pupil"></select></label><label>练习日期<input type="date" id="day" value="${todayCN()}" max="${todayCN()}"></label></div><button id="reloadT">刷新名单和记录</button><button class="quiet" id="prevDay">前一天</button><button class="quiet" id="todayT">今天</button><p id="ts" role="status"></p></section><div id="workspace"></div>`;
+ view.innerHTML=`<section class="welcome"><div><h2>${safe(profile.name)}，你好</h2><p>把教师代码发给学生。学生在「作业与点评」中关联后，你就能查看练习并布置作业。</p><code>${safe(code)}</code> <button id="copyCode">复制代码</button></div></section><nav class="dailyNav" id="teacherNav"></nav><section><div class="two"><label>我的学生<select id="pupil"></select></label><label>练习日期<input type="date" id="day" value="${todayCN()}" max="${todayCN()}"></label></div><button id="reloadT">刷新记录</button><button class="quiet" id="prevDay">前一天</button><button class="quiet" id="todayT">今天</button><p id="ts" role="status"></p></section><div id="workspace"></div>`;
  flip();addLogout();by('teacherNav').append(view.lastElementChild.previousElementSibling,view.lastElementChild);
  by('copyCode').onclick=async e=>{try{await navigator.clipboard.writeText(code);e.target.textContent='已复制'}catch{e.target.textContent='请长按代码复制'}};
  const uid=profile.id,sel=by('pupil'),date=by('day'),out=by('workspace'),msg=by('ts');
@@ -135,7 +212,7 @@ async function teacherHome(profile,version){
  bind('comment','practice_comments',{student_id:sid,practice_date:day},'report');bind('assignT','assignments',{teacher_id:uid,student_id:sid},'tasks');
  if(!tasks.length)node('p','暂无作业。',by('tasks'));
  for(const t of tasks){let a=node('article','',by('tasks')),sub=t.submissions?.body,feed=t.feedback?.body;node('h3',t.title,a);node('p',t.instructions,a);node('p',sub?'学生提交 · '+sub:'待提交',a);if(feed)node('p','我的点评 · '+feed,a);else if(sub){let f=node('form','',a);f.id='f'+t.id;f.innerHTML='<textarea required maxlength="5000" name="body" placeholder="写下作业点评"></textarea>'+button('发布作业点评');bind(f.id,'feedback',{assignment_id:t.id},'tasks')}}
- }catch{if(seq===serial)msg.textContent='暂时无法加载，请点击刷新名单和记录。'}
+ }catch{if(seq===serial)msg.textContent='暂时无法加载，请点击刷新记录。'}
  }
  sel.onchange=date.onchange=()=>load();by('reloadT').onclick=()=>load(true);by('todayT').onclick=()=>{date.value=todayCN();load()};by('prevDay').onclick=()=>{date.stepDown();load()};await load(true)
 }
@@ -296,7 +373,7 @@ const safe = value => String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':
 const outboxKey = uid => 'mentor-outbox-v1:'+uid;
 function pending(uid){try{return JSON.parse(localStorage.getItem(outboxKey(uid))||'[]');}catch{return [];}}
 function storePending(uid,rows){localStorage.setItem(outboxKey(uid),JSON.stringify(rows));}
-function syncNotice(text){const el=document.getElementById('syncNotice');if(el)el.textContent=text;}
+function syncNotice(text){const el=document.getElementById('syncNotice');if(el){el.textContent=text;document.getElementById('retrySync').hidden=!/等待同步|网络暂不可用|无法暂存/.test(text);}}
 function syncTraining(){
  if(dailyState.syncPromise)return dailyState.syncPromise;
  dailyState.syncPromise=runTrainingSync().finally(()=>{dailyState.syncPromise=null;});
@@ -340,13 +417,13 @@ client?.auth.onAuthStateChange((event,session)=>{
 async function openDaily(profile){
  dailyState.user=profile.id;
  dailyState.student=null;
- view.innerHTML=`<section class="welcome"><div><p class="eyebrow">MY MUSIC JOURNAL</p><h2>${safe(profile.name)}，今天想练什么？</h2><p>每天留下一点记录，看见自己的进步。</p></div><button id="dailyLogout" class="quiet">退出登录</button></section>
+ view.innerHTML=`<section class="welcome"><div><p class="eyebrow">PRACTICE JOURNAL</p><h2>${safe(profile.name)}，今天想练什么？</h2><p>每天留下一点记录，看见自己的进步。</p></div><button id="dailyLogout" class="quiet">退出登录</button></section>
  <nav class="dailyNav"><button id="showMine">练习日记</button><button id="startTraining">开始训练</button><button id="legacyClass" class="quiet">作业与点评</button></nav>
- <p id="syncNotice" role="status"></p><button id="retrySync" class="quiet small">重试同步</button>
+ <p id="syncNotice" role="status"></p><button hidden id="retrySync" class="quiet small">重试同步</button>
  <div id="dailyStats" class="stats"></div>
- <div class="dailyGrid"><section id="diaryEditor"><p class="eyebrow">TODAY’S PRACTICE</p><h2>记一次练习</h2><form id="diaryForm"><input name="entryId" type="hidden"><div class="two"><label>练习日期<input name="date" type="date" required value="${dayKey(Date.now())}" max="${dayKey(Date.now())}"></label><label>练习时长（分钟）<input name="minutes" type="number" min="1" max="1440" required placeholder="例如 30"></label></div><label>曲目 / 练习内容<input name="repertoire" maxlength="200" required placeholder="例如：音阶、车尔尼第 8 条、视唱"></label><label>心得与遇到的问题<textarea name="notes" maxlength="4000" rows="4" placeholder="今天哪里进步了？哪里还需要再练？"></textarea></label><button type="submit">保存练习日记</button><button type="button" id="cancelDiary" class="quiet">清空 / 取消修改</button></form><p class="hint">日记由你填写。网站训练会另外自动记录，不会和手填时长相加。</p></section>
+ <div class="dailyGrid"><section id="diaryEditor"><p class="eyebrow">TODAY’S PRACTICE</p><h2>记一次练习</h2><form id="diaryForm"><input name="entryId" type="hidden"><div class="two"><label>练习日期<input name="date" type="date" required value="${dayKey(Date.now())}" max="${dayKey(Date.now())}"></label><label>练习时长（分钟）<input name="minutes" type="number" min="1" max="1440" required placeholder="例如 30"></label></div><label>曲目 / 练习内容<input name="repertoire" maxlength="200" required placeholder="例如：音阶、车尔尼第 8 条、视唱"></label><label>心得与遇到的问题<textarea name="notes" maxlength="4000" rows="4" placeholder="今天哪里进步了？哪里还需要再练？"></textarea></label><button type="submit">保存练习日记</button><button type="button" id="cancelDiary" class="quiet">重置表单</button></form><p class="hint">日记由你填写。网站训练会另外自动记录，不会和手填时长相加。</p></section>
  <section><p class="eyebrow">YOUR ROUTINE</p><h2>今天从这里开始</h2><p>乐理、听音、节奏、旋律、视唱与模拟考试。</p><button id="startTraining2">进入训练中心</button><p class="hint">交答案后自动记录题号与成绩。视唱记录完成时长和自评，暂不自动判断音准。</p><div id="teacherStudents"></div></section></div>
- <section><div class="historyHead"><div><p class="eyebrow">LEARNING HISTORY</p><h2 id="historyTitle">我的历史记录</h2></div><label>查看日期<input type="date" id="historyDate"></label><button id="clearDate" class="quiet">全部日期</button></div><div class="dailyNav"><button id="historyDiary">练习日记</button><button id="historyTraining">训练记录</button><button id="historyWrong">待复习错题</button></div><p id="historySummary"></p><div id="dailyHistory"></div><button id="loadMore" class="quiet">加载更早记录</button></section>
+ <section><div class="historyHead"><div><p class="eyebrow">LEARNING HISTORY</p><h2 id="historyTitle">我的历史记录</h2></div><label>查看日期<input type="date" id="historyDate"></label><button id="clearDate" class="quiet">全部日期</button></div><div class="dailyNav"><button id="historyDiary" aria-pressed="true">练习日记</button><button id="historyTraining">训练记录</button><button id="historyWrong">待复习错题</button></div><p id="historySummary"></p><div id="dailyHistory"></div><button id="loadMore" class="quiet">加载更早记录</button></section>
  <dialog id="dailyTrainer"><div class="trainerHead"><button id="exitTraining">结束训练，查看记录</button><span>完成作答后自动保存 · 视唱需点击“唱完了”</span></div><iframe id="dailyFrame" title="训练中心"></iframe></dialog>`;
  document.getElementById('dailyLogout').onclick=async()=>{try{await checked(client.auth.signOut());clearDaily();await refresh();}catch(e){status.textContent='退出失败，请重试。';}};
  document.getElementById('legacyClass').onclick=()=>refresh(true);
@@ -370,7 +447,7 @@ async function openDaily(profile){
  });
  let mode='diary',limit=100;
  const draw=()=>renderDailyHistory(mode,start,profile);
- ['Diary','Training','Wrong'].forEach((label,i)=>document.getElementById('history'+label).onclick=()=>{mode=['diary','training','wrong'][i];draw();});
+ ['Diary','Training','Wrong'].forEach((label,i)=>document.getElementById('history'+label).onclick=()=>{mode=['diary','training','wrong'][i];document.querySelectorAll('.historyHead+.dailyNav button').forEach((el,j)=>el.setAttribute('aria-pressed',i===j));draw();});
  document.getElementById('historyDate').onchange=draw;
  document.getElementById('clearDate').onclick=()=>{document.getElementById('historyDate').value='';draw();};
  document.getElementById('loadMore').onclick=async()=>{limit+=100;await loadDaily(profile,limit);draw();};
@@ -389,7 +466,7 @@ async function loadDaily(profile,limit=100){
  if(dailyState.user!==profile.id||(dailyState.student||profile.id)!==uid)return;
  dailyState.diary=diary;dailyState.rows=rows;
  const today=dayKey(Date.now()),todayDiary=diary.filter(r=>r.practice_date===today),todayRows=rows.filter(r=>dayKey(r.completed_at)===today),graded=todayRows.filter(r=>r.mode!=='sight');
- document.getElementById('dailyStats').innerHTML=[['今日手填练习',todayDiary.reduce((a,r)=>a+r.minutes,0)+' 分钟'],['今日训练作答',todayRows.length+' 次'],['今日答题正确率',graded.length?Math.round(100*graded.filter(r=>r.correct).length/graded.length)+'%':'—']].map(([label,value])=>`<div><span>${label}</span><strong>${value}</strong></div>`).join('');
+ document.getElementById('dailyStats').innerHTML=[['今日手填时长',todayDiary.reduce((a,r)=>a+r.minutes,0)+' 分钟'],['今日训练作答',todayRows.length+' 次'],['今日正确率',graded.length?Math.round(100*graded.filter(r=>r.correct).length/graded.length)+'%':'—']].map(([label,value])=>`<div><span>${label}</span><strong>${value}</strong></div>`).join('');
  document.getElementById('loadMore').hidden=diary.length<limit&&rows.length<limit;
  document.getElementById('historySummary').textContent=`已加载 ${diary.length} 篇日记、${rows.length} 次训练。统计基于已加载记录；训练时长为页面活跃时长。`;
  dailyState.draw?.();
